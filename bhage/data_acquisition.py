@@ -2,22 +2,90 @@ import requests
 
 
 # Information Ledger
-# Parameters: db, retmode
-# Corresponding values: taxonomy, json
+# Parameters: db, retmode, term, retmax
+# Corresponding values bank: nuccore, taxonomy, json, bacillus phage
 # Which database to access? db -> taxonomy
 # What format to return information in? retmode -> json
+# How to specify what we're looking for? -> term
+# How to pick number of returned items? -> retmax
+
+# Einfo - tells us about a database
+# ESearch - Searches for records within a database
+# EFetch - Retrieves the records themselves
+
+parameters = {
+    "db": "nuccore",
+    "retmode": "json",
+    "term": "Bacillus phage",
+    "retmax": "5"
+}
 
 
-complete_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi?db=taxonomy&retmode=json"
+endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 
-response = requests.get(complete_url)
-print(response)
 
+response = requests.get(endpoint_url, params=parameters)
 response_data = response.json()
-#print(response_data)
-#print(type(response_data))
-#print(response_data.keys())
 
+#print(response_data)
+
+#print(response.url)
+'''
+# response_data / database_info contain a dictionary, and database_records contains a list which holds a dictionary.
 database_info = response_data["einforesult"]
-#print(f"Keys: {database_info}")
-print(database_info.keys())
+
+database_records = database_info["dbinfo"]
+database_record = database_records[0]
+
+database_name = database_record["dbname"]
+print(database_name)
+'''
+
+search_results = response_data["esearchresult"]
+record_ids = search_results["idlist"]
+#print(f"{search_results},\n\n ID list: {record_ids}")
+
+
+all_metadata = []
+for record in record_ids:
+
+    summary_parameters = {
+        "db": "nuccore",
+        "retmode": "json",
+        "id": record
+    }
+
+    summary_endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
+    summary_response = requests.get(summary_endpoint_url, params=summary_parameters)
+    summary_response_data = summary_response.json()
+    #print(summary_response_data)
+
+    summary_results = summary_response_data["result"]
+    phage_metadata = summary_results[record]
+
+    print(record, type(record))
+    #print(phage_metadata)
+
+    phage_name = phage_metadata["title"]
+    phage_accession = phage_metadata["accessionversion"]
+    phage_genome_length = phage_metadata["slen"]
+    phage_completeness = phage_metadata["completeness"]
+    #phage_host = phage_metadata["host"]
+    sub_keys = phage_metadata["subtype"].split("|")
+    sub_vals = phage_metadata["subname"].split("|")
+    phage_metadata.update(zip(sub_keys, sub_vals))
+    phage_host = phage_metadata["host"]
+
+    curated_metadata = {
+        "phage_name": phage_name,
+        "phage_accession": phage_accession,
+        "phage_genome_length": phage_genome_length,
+        "phage_completeness": phage_completeness,
+        "phage_host": phage_host
+    }
+
+    all_metadata.append(curated_metadata)
+
+
+print(all_metadata)
+#print(curated_metadata)
