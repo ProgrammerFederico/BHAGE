@@ -1,4 +1,5 @@
 import requests
+import time
 
 
 # Information Ledger
@@ -23,7 +24,7 @@ parameters = {
 
 endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 
-
+start_time = time.monotonic()
 response = requests.get(endpoint_url, params=parameters)
 response_data = response.json()
 
@@ -42,6 +43,8 @@ print(database_name)
 '''
 
 search_results = response_data["esearchresult"]
+time.sleep(0.5)
+
 record_ids = search_results["idlist"]
 #print(f"{search_results},\n\n ID list: {record_ids}")
 
@@ -55,13 +58,20 @@ for record in record_ids:
         "id": record
     }
 
+    end_time = time.monotonic()
+    elapsed_time = end_time - start_time
+    print(elapsed_time)
+    start_time = end_time
+
     summary_endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
     summary_response = requests.get(summary_endpoint_url, params=summary_parameters)
+    time.sleep(0.5)
     summary_response_data = summary_response.json()
     #print(summary_response_data)
 
     summary_results = summary_response_data["result"]
     phage_metadata = summary_results[record]
+
 
     print(record, type(record))
     #print(phage_metadata)
@@ -85,6 +95,7 @@ for record in record_ids:
     }
 
     all_metadata.append(curated_metadata)
+
 
 
 print(all_metadata)
