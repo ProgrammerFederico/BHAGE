@@ -76,15 +76,19 @@ for record in record_ids:
     print(record, type(record))
     #print(phage_metadata)
 
-    phage_name = phage_metadata["title"]
-    phage_accession = phage_metadata["accessionversion"]
-    phage_genome_length = phage_metadata["slen"]
-    phage_completeness = phage_metadata["completeness"]
+    phage_name = phage_metadata.get("title") or None
+    phage_accession = phage_metadata.get("accessionversion") or None
+    phage_genome_length = phage_metadata.get("slen")
+    phage_completeness = phage_metadata.get("completeness") or None
     #phage_host = phage_metadata["host"]
-    sub_keys = phage_metadata["subtype"].split("|")
-    sub_vals = phage_metadata["subname"].split("|")
-    phage_metadata.update(zip(sub_keys, sub_vals))
-    phage_host = phage_metadata["host"]
+    sub_keys = (phage_metadata.get("subtype") or "").split("|")
+    sub_vals = (phage_metadata.get("subname") or "").split("|")
+    if len(sub_vals) == len(sub_keys) and all(sub_keys):
+        phage_metadata.update(zip(sub_keys, sub_vals))
+    else:
+        print(f"WARNING: Metadata length mismatch for record {record}")
+    phage_host = phage_metadata.get("host") or None
+
 
     curated_metadata = {
         "phage_name": phage_name,
