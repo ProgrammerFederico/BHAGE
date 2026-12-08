@@ -25,7 +25,7 @@ parameters = {
 endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 
 start_time = time.monotonic()
-response = requests.get(endpoint_url, params=parameters)
+response = requests.get(endpoint_url, params = parameters)
 response_data = response.json()
 
 #print(response_data)
@@ -64,7 +64,22 @@ for record in record_ids:
     start_time = end_time
 
     summary_endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
-    summary_response = requests.get(summary_endpoint_url, params=summary_parameters)
+    summary_response = requests.get(summary_endpoint_url, params = summary_parameters)
+
+
+    for attempt in range(2):
+        try:
+            summary_response = requests.get(summary_endpoint_url, params = summary_parameters, timeout = 5)
+            if summary_response.status_code == 200:
+                print("Request successful")
+                break
+            else:
+                print("Request failed.")
+        except:
+            print("Request failed.")
+
+
+
     time.sleep(0.5)
     summary_response_data = summary_response.json()
     #print(summary_response_data)
