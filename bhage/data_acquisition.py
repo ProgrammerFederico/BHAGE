@@ -66,19 +66,26 @@ for record in record_ids:
     summary_endpoint_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
     summary_response = requests.get(summary_endpoint_url, params = summary_parameters)
 
+    foundflag = False
+    status_code = [503, 200]
 
     for attempt in range(2):
         try:
             summary_response = requests.get(summary_endpoint_url, params = summary_parameters, timeout = 5)
             if summary_response.status_code == 200:
                 print("Request successful")
+                foundflag = True
+                status_code = status_code[attempt]
                 break
             else:
                 print("Request failed.")
-        except:
+                status_code = status_code[attempt]
+        except requests.exceptions.RequestException as e:
             print("Request failed.")
+        if attempt == 0:
+            time.sleep(3)
 
-
+    if not foundflag: continue
 
     time.sleep(0.5)
     summary_response_data = summary_response.json()
